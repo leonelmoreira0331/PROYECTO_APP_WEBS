@@ -1,65 +1,13 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 async function connection() {
     try {
-        const {connection} = await mongoose.connect('mongodb://localhost:27017/Pacientes');
-        console.log(`Base de datos conectada exitosamente....`);
+        const uri = process.env.MONGODB_URI_LOCAL || "mongodb://localhost:27017/Pacientes";
+        const { connection } = await mongoose.connect(uri);
+        console.log(`Base de datos conectada en ${connection.host} - ${connection.port}`);
     } catch (error) {
-        console.log(error);
+        console.log("Error al conectar la base de datos:", error);
     }
 }
 
-const pacienteSchema = new mongoose.Schema({
-    nombre:{
-        type: String,
-        required: true,
-        trim: true
-    },
-
-    apellido:{
-        type:String,
-        required: true,
-        trim: true
-    },
-
-    fecha_nacimiento:{
-        type: Date,
-        default: Date.now
-    },
-
-    edad:{
-        type: Number,
-        required: true
-    },
-
-    cedula:{
-        type: String,
-        required: true,
-        trim: true
-    },
-
-    celular:{
-        type: String,
-        required: true,
-        trim: true
-    },
-
-    email:{
-        type: String,
-        required: true,
-        trim: true
-    },
-    
-    contraseña:{
-        type: String,
-        required: true,
-        trim: true
-    }
-})
-
-const Pacientes = mongoose.model('pacientes', pacienteSchema)
-
-export {
-    connection,
-    Pacientes
-};
+export default connection;

@@ -1,0 +1,86 @@
+import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+
+const { Schema, model } = mongoose;
+
+const PacientesSchema = new Schema({
+    nombre: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    apellido: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    fecha_nacimiento: {
+        type: Date,
+        default: Date.now
+    },
+    edad: {
+        type: Number,
+        required: true
+    },
+    cedula: {
+        type: String,
+        required: true,
+        trim: true,
+        unique: true
+    },
+    celular: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    email: {
+        type: String,
+        required: true,
+        trim: true,
+        lowercase: true,
+        unique: true
+    },
+    contraseña: {
+        type: String,
+        required: true
+    },
+    status: {
+        type: Boolean,
+        default: true
+    },
+    token: {
+        type: String,
+        default: null
+    },
+    confirmEmail: {
+        type: Boolean,
+        default: false
+    },
+    rol: {
+        type: String,
+        default: "usuario"
+    }
+}, {
+    timestamps: true
+});
+
+// Metodo para cifrar la contraseña
+PacientesSchema.methods.encryptPassword = async function (passwordUser) {
+    const salt = await bcrypt.genSalt(10);
+    return await bcrypt.hash(passwordUser, salt);
+};
+
+// Metodo para comprobar la contraseña (login)
+PacientesSchema.methods.matchPassword = async function (passwordUser) {
+    return await bcrypt.compare(passwordUser, this.contraseña);
+};
+
+// Metodo para generar token para el correo (no JWT)
+PacientesSchema.methods.createToken = function () {
+    const tokenGenerado = randomBytes(2).toString("hex").toUpperCase();
+    this.token = tokenGenerado;
+    return tokenGenerado;
+};
+
+export default model("Pacientes", PacientesSchema);

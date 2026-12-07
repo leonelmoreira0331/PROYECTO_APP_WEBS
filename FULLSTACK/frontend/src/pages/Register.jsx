@@ -84,7 +84,10 @@ export const Register = () => {
                             <label className="mb-2 block text-sm font-semibold">Cedula</label>
                             <input type="text" inputMode="tel" placeholder="Ingresa tu numero de cedula" className="block w-full 
                             rounded-md border border-gray-300 py-1 px-1.5 text-gray-500" 
-                            {...register("cédula", { required: "La cédula es obligatoria" })}
+                            {...register("cedula", {
+                                required: "La cédula es obligatoria",
+                                pattern: { value: /^\d{10}$/, message: "La cédula debe tener 10 dígitos" }
+                            })}
                             />
                             {errors.cedula && <p className="text-red-800">{errors.cedula.message}</p>}
                         </div>
@@ -94,7 +97,10 @@ export const Register = () => {
                             <label className="mb-2 block text-sm font-semibold">Celular</label>
                             <input type="text" inputMode="tel" placeholder="Ingresa tu numero de celular" className="block w-full 
                             rounded-md border border-gray-300 py-1 px-1.5 text-gray-500" 
-                            {...register("celular", { required: "El celular es obligatorio" })}
+                            {...register("celular", {
+                                required: "El celular es obligatorio",
+                                pattern: { value: /^\d{10}$/, message: "El celular debe tener 10 dígitos" }
+                            })}
                             />
                             {errors.celular && <p className="text-red-800">{errors.celular.message}</p>}
                         </div>
@@ -119,9 +125,12 @@ export const Register = () => {
                                     type={showPassword ? "text" : "password"}
                                     placeholder="************"
                                     className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10"
-                                    {...register("password", { required: "La contraseña es obligatoria" })}
+                                    {...register("contraseña", {
+                                        required: "La contraseña es obligatoria",
+                                        minLength: { value: 9, message: "La contraseña debe tener mínimo 9 caracteres" }
+                                    })}
                                 />
-                                    {errors.password && <p className="text-red-800">{errors.password.message}</p>}
+                                    {errors.contraseña && <p className="text-red-800">{errors.contraseña.message}</p>}
 
                                 <button
                                     type="button"
