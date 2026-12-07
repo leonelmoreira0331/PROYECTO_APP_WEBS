@@ -1,6 +1,6 @@
 import logoDog from '../assets/dog-hand.webp'
 import {Link} from 'react-router'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { ToastContainer } from 'react-toastify'
 import { useFetch } from '../Hooks/UseFetch.js'
 import { useParams } from 'react-router'
@@ -9,8 +9,12 @@ import { useParams } from 'react-router'
 export const Confirm = () => {
     const { fetchDataBackend } = useFetch()
     const { token } = useParams()
+    const confirmationRequested = useRef(false)
 
     useEffect(() => {
+        if (confirmationRequested.current) return
+        confirmationRequested.current = true
+
         const url = `${import.meta.env.VITE_BACKEND_URL}/confirm/${token}`
         fetchDataBackend(url)
     }, [fetchDataBackend, token])
