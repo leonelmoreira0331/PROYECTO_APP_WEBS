@@ -50,7 +50,7 @@ const ParticipantesSchema = new Schema({
     },
     rol: {
         type: String,
-        default: 'veterinario'
+        default: 'usuario'
     }
     
     },
