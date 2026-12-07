@@ -1,11 +1,25 @@
 import logoDog from '../assets/dog-hand.webp'
 import {Link} from 'react-router'
+import { useEffect } from 'react'
+import { ToastContainer } from 'react-toastify'
+import { useFetch } from '../Hooks/UseFetch.js'
+import { useParams } from 'react-router'
 
 
 export const Confirm = () => {
+    const { fetchDataBackend } = useFetch()
+    const { token } = useParams()
+
+    useEffect(() => {
+        const url = `${import.meta.env.VITE_BACKEND_URL}/confirm/${token}`
+        fetchDataBackend(url)
+    }, [fetchDataBackend, token])
+
     return (
-        
+
         <div className="flex flex-col items-center justify-center h-screen">
+
+            <ToastContainer/>
 
             <img className="object-cover h-80 w-80 rounded-full border-4 border-solid border-slate-600" src={logoDog} alt="image description"/>
 

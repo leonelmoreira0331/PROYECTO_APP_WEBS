@@ -1,13 +1,11 @@
 import { useState } from "react"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md"
 import { Link } from "react-router"
-import { useFetch } from "../Hooks/UseFetch"
 
 
 
 const Login = () => {
     const [showPassword, setShowPassword] = useState(false);
-    const {fetchDataBackend, loading} = useFetch();
     return (
         <div className="flex flex-col sm:flex-row h-screen">
 
