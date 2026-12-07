@@ -24,7 +24,8 @@ export const Home = () => {
                 <ul className='flex gap-5 justify-center my-4 flex-wrap'>
                     <li><a href="#" className='font-bold hover:text-amber-700 hover:underline'>Home</a></li>
                     <li><a href="#" className='font-bold hover:text-amber-700 hover:underline'>About US</a></li>
-                    <li><a href="#" className='font-bold hover:text-amber-700 hover:underline'>Services</a></li>                    <li><a href="#" className='font-bold hover:text-amber-700 hover:underline'>Contact</a></li>
+                    <li><a href="#" className='font-bold hover:text-amber-700 hover:underline'>Services</a></li>                    
+                    <li><a href="#" className='font-bold hover:text-amber-700 hover:underline'>Contact</a></li>
                 </ul>
                 <ul className='flex justify-center items-center gap-5 my-4'>
                     <li><img src={logoDarkMode} alt="logo" width={35} height={35} />
