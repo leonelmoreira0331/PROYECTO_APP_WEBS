@@ -1,5 +1,6 @@
 import Pacientes from "../models/señales.js";
-import { sendMailToRegister } from "../helpers/sendMails.js"
+import { sendMailToRegister, sendRecoveryMail } from "../helpers/sendMails.js";
+import { createHash } from "node:crypto";
 
 const registro = async (req, res) => {
     try {
@@ -65,8 +66,183 @@ const confirmarMail = async (req, res) => {
         res.status(500).json({ msg: `❌ Error en el servidor - ${error}` })
     }
 }
+// RECUPERACION DE CONTRASEÑA
 
+const recuperarPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (typeof email !== "string" || !email.trim()) {
+            return res.status(400).json({
+                msg: "Debes ingresar tu correo electrónico"
+            });
+        }
+
+        const pacienteBDD = await Pacientes.findOne({
+            email: email.trim().toLowerCase(),
+            status: true,
+            confirmEmail: true
+        });
+
+        if (pacienteBDD) {
+            const token = pacienteBDD.createResetPasswordToken();
+
+            await pacienteBDD.save();
+
+            await sendRecoveryMail(pacienteBDD.email, token);
+        }
+
+        return res.status(200).json({
+            msg: "Si el correo está registrado, recibirás un enlace para recuperar tu contraseña"
+        });
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            msg: "Error al procesar la solicitud"
+        });
+    }
+};
+// VERIFICAR TOKEN DE RECUPERACION
+
+const verificarTokenPassword = async (req, res) => {
+    try {
+        const { token } = req.params;
+
+        if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+            return res.status(400).json({
+                msg: "Token inválido"
+            });
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        const pacienteBDD = await Pacientes.findOne({
+            resetPasswordToken: tokenHash,
+            resetPasswordExpires: { $gt: new Date() },
+            status: true,
+            confirmEmail: true
+        });
+
+        if (!pacienteBDD) {
+            return res.status(400).json({
+                msg: "El enlace es inválido o ha expirado"
+            });
+        }
+
+        return res.status(200).json({
+            msg: "Token válido"
+        });
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            msg: "Error al verificar el token"
+        });
+    }
+};
+// RESTABLECER CONTRASEÑA
+
+const restablecerPassword = async (req, res) => {
+    try {
+        const { token } = req.params;
+        const { contraseña, confirmarContraseña } = req.body;
+
+        if (
+            typeof contraseña !== "string" ||
+            typeof confirmarContraseña !== "string" ||
+            !contraseña.trim()
+        ) {
+            return res.status(400).json({
+                msg: "Debes llenar todos los campos"
+            });
+        }
+
+        if (contraseña !== confirmarContraseña) {
+            return res.status(400).json({
+                msg: "Las contraseñas no coinciden"
+            });
+        }
+
+        if (contraseña.length < 9) {
+            return res.status(400).json({
+                msg: "La contraseña debe tener mínimo 9 caracteres"
+            });
+        }
+
+        if (Buffer.byteLength(contraseña, "utf8") > 72) {
+            return res.status(400).json({
+                msg: "La contraseña supera la longitud permitida"
+            });
+        }
+
+        if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+            return res.status(400).json({
+                msg: "Token inválido"
+            });
+        }
+
+        const tokenHash = createHash("sha256")
+            .update(token)
+            .digest("hex");
+
+        const pacienteBDD = await Pacientes.findOne({
+            resetPasswordToken: tokenHash,
+            resetPasswordExpires: { $gt: new Date() },
+            status: true,
+            confirmEmail: true
+        });
+
+        if (!pacienteBDD) {
+            return res.status(400).json({
+                msg: "El enlace es inválido o ha expirado"
+            });
+        }
+
+        const nuevaPassword = await pacienteBDD.encryptPassword(
+            contraseña
+        );
+
+        const pacienteActualizado = await Pacientes.findOneAndUpdate(
+            {
+                _id: pacienteBDD._id,
+                resetPasswordToken: tokenHash,
+                resetPasswordExpires: { $gt: new Date() },
+                status: true,
+                confirmEmail: true
+            },
+            {
+                $set: {
+                    contraseña: nuevaPassword,
+                    resetPasswordToken: null,
+                    resetPasswordExpires: null
+                }
+            }
+        );
+
+        if (!pacienteActualizado) {
+            return res.status(400).json({
+                msg: "El enlace ha expirado o ya fue utilizado"
+            });
+        }
+
+        return res.status(200).json({
+            msg: "Contraseña actualizada correctamente"
+        });
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            msg: "Error al restablecer la contraseña"
+        });
+    }
+};
 export {
     registro,
-    confirmarMail
+    confirmarMail,
+    recuperarPassword,
+    verificarTokenPassword,
+    restablecerPassword
 };
