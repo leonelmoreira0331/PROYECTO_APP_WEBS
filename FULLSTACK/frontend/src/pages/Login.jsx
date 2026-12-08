@@ -1,13 +1,30 @@
 import { useState } from "react"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
 
-
+import { useForm } from "react-hook-form"
+import { ToastContainer } from "react-toastify"
+import { useFetch } from "../Hooks/UseFetch.js"
 
 const Login = () => {
-    const [showPassword, setShowPassword] = useState(false);
+    const [showPassword, setShowPassword] = useState(false)
+
+    const navigate = useNavigate()
+    const { register, handleSubmit, formState: { errors } } = useForm()
+    const { fetchDataBackend, loading } = useFetch()
+
+    const loginUser = async (dataForm) => {
+        const url = `${import.meta.env.VITE_BACKEND_URL}/login`
+        const response = await fetchDataBackend(url, dataForm, "POST")
+        if (response) {
+            navigate("/dashboard")
+        }
+    }
+
     return (
         <div className="flex flex-col sm:flex-row h-screen">
+
+            <ToastContainer />
 
             {/* Imagen */}
             <div className="hidden sm:block sm:w-1/2 bg-[url('/public/images/doglogin.jpg')] bg-cover bg-center"></div>
@@ -23,7 +40,7 @@ const Login = () => {
 
 
                     {/* Formulario */}
-                    <form>
+                    <form onSubmit={handleSubmit(loginUser)}>
 
                         {/* Campo Correo */}
                         <div className="mb-3">
@@ -32,7 +49,9 @@ const Login = () => {
                                 type="email"
                                 placeholder="Ingresa tu correo"
                                 className="w-full rounded-md border border-gray-300 focus:ring-1 px-2 py-1 text-gray-500"
+                                {...register("email", { required: "El email es obligatorio" })}
                             />
+                            {errors.email && <p className="text-red-800">{errors.email.message}</p>}
                         </div>
 
 
@@ -46,7 +65,9 @@ const Login = () => {
                                     type={showPassword ? "text" : "password"}
                                     placeholder="************"
                                     className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10"
+                                    {...register("contraseña", { required: "La contraseña es obligatoria" })}
                                 />
+                                {errors.contraseña && <p className="text-red-800">{errors.contraseña.message}</p>}
 
                                 <button
                                     type="button"
@@ -61,9 +82,12 @@ const Login = () => {
 
 
                         {/* Botón login */}
-                        <Link to="/dashboard" className="block w-full py-2 text-center bg-gray-500 text-white rounded-xl hover:bg-gray-900 duration-300">
-                            Iniciar sesión
-                        </Link>
+                        <button
+                            className="block w-full py-2 text-center bg-gray-500 text-white rounded-xl hover:bg-gray-900 duration-300"
+                            disabled={loading}
+                        >
+                            {loading ? "Iniciando..." : "Iniciar sesión"}
+                        </button>
 
                     </form>
 
@@ -77,7 +101,7 @@ const Login = () => {
 
 
                     {/* Botón Google */}
-                    <button className="w-full mt-5 flex items-center justify-center border py-2 rounded-xl text-sm hover:bg-black hover:text-white">
+                    <button type="button" className="w-full mt-5 flex items-center justify-center border py-2 rounded-xl text-sm hover:bg-black hover:text-white">
                         <img className="w-5 mr-2" src="https://cdn-icons-png.flaticon.com/512/281/281764.png" />
                         Sign in with Google
                     </button>
@@ -102,7 +126,7 @@ const Login = () => {
                 </div>
             </div>
         </div>
-    );
-};
+    )
+}
 
-export default Login;
+export default Login
