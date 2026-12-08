@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Home } from './pages/Home'
 import Login from './pages/Login'
@@ -16,37 +15,35 @@ import Chat from './pages/Chat'
 import Reset from './pages/Reset'
 import Panel from './pages/Panel'
 
-
-
 function App() {
   return (
     <>
-    <BrowserRouter>
-      <Routes>
-        
-        <Route index element={<Home/>}/>
-        <Route path='login' element={<Login/>}/>
-        <Route path='register' element={<Register/>}/>
-        <Route path='forgot/:id' element={<Forgot/>}/>
-        <Route path='confirm/:token' element={<Confirm/>}/>
-        <Route path='reset/:token' element={<Reset/>}/>
-        <Route path='*' element={<NotFound />} />
+      <BrowserRouter>
+        <Routes>
 
+          <Route index element={<Home/>}/>
+          <Route path='login' element={<Login/>}/>
+          <Route path='register' element={<Register/>}/>
+          <Route path='confirm/:token' element={<Confirm/>}/>
 
-        <Route path='/dashboard' element={<Dashboard/>}>
-          <Route index element={<Panel/>}/>
-          <Route path='profile' element={<Profile/>}/>
-          <Route path='list' element={<List/>}/>
-          <Route path='details/:id' element={<Details/>}/>
-          <Route path='create' element={<Create/>}/>
-          <Route path='update/:id' element={<Update/>}/>
-          <Route path='chat' element={<Chat/>}/>
+          {/* Recuperacion de contraseña - Melany */}
+          <Route path='forgot' element={<Forgot/>}/>
+          <Route path='reset-password/:token' element={<Reset/>}/>
 
-        </Route>
+          <Route path='*' element={<NotFound/>}/>
 
+          <Route path='/dashboard' element={<Dashboard/>}>
+            <Route index element={<Panel/>}/>
+            <Route path='profile' element={<Profile/>}/>
+            <Route path='list' element={<List/>}/>
+            <Route path='details/:id' element={<Details/>}/>
+            <Route path='create' element={<Create/>}/>
+            <Route path='update/:id' element={<Update/>}/>
+            <Route path='chat' element={<Chat/>}/>
+          </Route>
 
-      </Routes>
-    </BrowserRouter>
+        </Routes>
+      </BrowserRouter>
     </>
   )
 }

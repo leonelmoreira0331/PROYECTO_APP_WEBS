@@ -53,7 +53,17 @@ const PacientesSchema = new Schema({
         type: String,
         default: null
     },
-    confirmEmail: {
+
+    //  Recuperacion de contraseña
+    resetPasswordToken: {
+        type: String,
+        default: null
+    },
+    resetPasswordExpires: {
+        type: Date,
+        default: null
+    },
+     confirmEmail: {
         type: Boolean,
         default: false
     },
@@ -82,5 +92,21 @@ PacientesSchema.methods.createToken = function () {
     this.token = tokenGenerado;
     return tokenGenerado;
 };
+// Metodo para recuperar contraseña
+PacientesSchema.methods.createResetPasswordToken = function () {
+
+    const token = randomBytes(32).toString("hex");
+
+    this.resetPasswordToken = createHash("sha256")
+        .update(token)
+        .digest("hex");
+
+    this.resetPasswordExpires = new Date(
+        Date.now() + 15 * 60 * 1000
+    );
+
+    return token;
+};
+
 
 export default model("Pacientes", PacientesSchema);
