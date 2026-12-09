@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 
 const { Schema, model } = mongoose;
 
@@ -54,7 +54,7 @@ const PacientesSchema = new Schema({
         default: null
     },
 
-    //  Recuperacion de contraseña
+    // Recuperacion de contraseña
     resetPasswordToken: {
         type: String,
         default: null
@@ -63,7 +63,7 @@ const PacientesSchema = new Schema({
         type: Date,
         default: null
     },
-     confirmEmail: {
+    confirmEmail: {
         type: Boolean,
         default: false
     },
@@ -92,9 +92,9 @@ PacientesSchema.methods.createToken = function () {
     this.token = tokenGenerado;
     return tokenGenerado;
 };
+
 // Metodo para recuperar contraseña
 PacientesSchema.methods.createResetPasswordToken = function () {
-
     const token = randomBytes(32).toString("hex");
 
     this.resetPasswordToken = createHash("sha256")
@@ -107,6 +107,5 @@ PacientesSchema.methods.createResetPasswordToken = function () {
 
     return token;
 };
-
 
 export default model("Pacientes", PacientesSchema);

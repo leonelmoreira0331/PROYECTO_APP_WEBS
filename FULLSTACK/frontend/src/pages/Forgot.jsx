@@ -18,7 +18,7 @@ export const Forgot = () => {
 
         try {
             const respuesta = await fetch(
-                "http://localhost:3000/senas/forgot-password",
+                `${import.meta.env.VITE_BACKEND_URL}/forgot-password`,
                 {
                     method: "POST",
                     headers: {

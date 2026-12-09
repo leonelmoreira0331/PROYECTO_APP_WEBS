@@ -67,7 +67,6 @@ const Login = () => {
                                     className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10"
                                     {...register("contraseña", { required: "La contraseña es obligatoria" })}
                                 />
-                                {errors.contraseña && <p className="text-red-800">{errors.contraseña.message}</p>}
 
                                 <button
                                     type="button"
@@ -78,6 +77,7 @@ const Login = () => {
                                     {showPassword ? <MdVisibilityOff size={20} /> : <MdVisibility size={20} />}
                                 </button>
                             </div>
+                            {errors.contraseña && <p className="text-red-800">{errors.contraseña.message}</p>}
                         </div>
 
 
@@ -109,11 +109,10 @@ const Login = () => {
 
                     {/* Enlace para olvidaste tu contraseña */}
                     <div className="mt-5 text-xs border-b-2 py-4 text-left">
-                        <Link to="/forgot/id" className="underline text-gray-400 hover:text-gray-900">
+                        <Link to="/forgot" className="underline text-gray-400 hover:text-gray-900">
                             ¿Olvidaste tu contraseña?
                         </Link>
                     </div>
-
 
 
                     {/* Enlaces para volver o registrarse */}
