@@ -1,8 +1,8 @@
-import logoDog from '../assets/dog-hand.webp'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { ToastContainer } from 'react-toastify'
+import { MdLockReset } from 'react-icons/md'
 import { useFetch } from '../Hooks/UseFetch.js'
 
 const Reset = () => {
@@ -42,30 +42,29 @@ const Reset = () => {
     }
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen py-6">
+        <div className="flex flex-col items-center justify-center min-h-screen py-6 bg-white">
             <ToastContainer />
 
-            <h1 className="text-3xl font-semibold mb-2 text-center text-gray-500">
-                Bienvenido nuevamente
+            <div className="bg-indigo-100 text-indigo-800 p-5 rounded-full mb-4">
+                <MdLockReset className="text-6xl" />
+            </div>
+
+            <h1 className="text-3xl font-semibold mb-2 text-center text-gray-700">
+                Restablecer contraseña
             </h1>
-            <small className="text-gray-400 block my-4 text-sm">
-                Por favor, ingrese los siguientes datos
+            <small className="text-gray-400 block mb-6 text-sm text-center">
+                Ingresa y confirma tu nueva contraseña para continuar
             </small>
-            <img
-                className="object-cover h-80 w-80 rounded-full border-4 border-solid border-slate-600 mb-4"
-                src={logoDog}
-                alt="image description"
-            />
 
             {tokenback ? (
                 <form onSubmit={handleSubmit(changePassword)} className="w-80">
                     <div className="mb-1">
                         {/* Campo nueva contraseña */}
-                        <label className="mb-2 block text-sm font-semibold">Nueva contraseña</label>
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Nueva contraseña</label>
                         <input
                             type="password"
                             placeholder="Ingresa tu nueva contraseña"
-                            className="block w-full rounded-md border border-gray-300 py-1 px-1.5 text-gray-500 mb-1"
+                            className="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 mb-1"
                             {...register("contraseña", {
                                 required: "La nueva contraseña es obligatoria",
                                 minLength: { value: 9, message: "Debe tener mínimo 9 caracteres" }
@@ -76,11 +75,11 @@ const Reset = () => {
                         )}
 
                         {/* Campo repetir contraseña */}
-                        <label className="mb-2 block text-sm font-semibold">Confirmar contraseña</label>
+                        <label className="mb-2 mt-3 block text-sm font-semibold text-gray-700">Confirmar contraseña</label>
                         <input
                             type="password"
                             placeholder="Repite tu contraseña"
-                            className="block w-full rounded-md border border-gray-300 py-1 px-1.5 text-gray-500 mb-1"
+                            className="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 mb-1"
                             {...register("confirmarContraseña", {
                                 required: "Debes confirmar tu contraseña",
                                 validate: (val) =>
@@ -96,16 +95,16 @@ const Reset = () => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="bg-gray-600 text-slate-300 border py-2 w-full rounded-xl mt-5 hover:scale-105 duration-300 hover:bg-gray-900 hover:text-white"
+                            className="bg-indigo-700 text-white py-2 w-full rounded-xl mt-5 hover:bg-indigo-900 duration-300"
                         >
-                            {loading ? "Guardando..." : "Enviar"}
+                            {loading ? "Guardando..." : "Guardar contraseña"}
                         </button>
                     </div>
                 </form>
             ) : (
                 <div className="text-center mt-2">
                     <p className="text-gray-500 text-sm mb-3">Validando enlace o token inválido...</p>
-                    <Link to="/login" className="underline text-gray-600 hover:text-gray-900 text-sm">
+                    <Link to="/login" className="underline text-indigo-700 hover:text-indigo-900 text-sm">
                         Volver al inicio de sesión
                     </Link>
                 </div>

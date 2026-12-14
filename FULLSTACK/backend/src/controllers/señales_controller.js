@@ -1,6 +1,7 @@
 import Pacientes from "../models/señales.js";
 import { sendMailToRegister, sendRecoveryMail } from "../helpers/sendMails.js";
 import { createHash } from "node:crypto";
+import { crearTokenJWT } from "../middlewares/JWT.js";
 
 const registro = async (req, res) => {
     try {
@@ -238,7 +239,7 @@ const restablecerPassword = async (req, res) => {
     }
 };
 
-// LOGIN
+// LOGIN CON JWT
 const login = async (req, res) => {
     try {
         const { email, contraseña } = req.body;
@@ -247,13 +248,9 @@ const login = async (req, res) => {
             return res.status(400).json({ msg: "Por favor, ingresa tu correo y contraseña." });
         }
 
-        const pacienteBDD = await Pacientes.findOne({ email: email.toLowerCase() });
+        const pacienteBDD = await Pacientes.findOne({ email: email.toLowerCase() }).select("-status -__v");
         if (!pacienteBDD) {
             return res.status(404).json({ msg: "No existe una cuenta con este correo." });
-        }
-
-        if (!pacienteBDD.status) {
-            return res.status(403).json({ msg: "Tu cuenta está deshabilitada." });
         }
 
         if (!pacienteBDD.confirmEmail) {
@@ -266,9 +263,11 @@ const login = async (req, res) => {
         }
 
         const { _id, nombre, apellido, rol } = pacienteBDD;
+        const token = crearTokenJWT(pacienteBDD._id, pacienteBDD.rol);
 
         res.status(200).json({
             msg: `¡Bienvenido, ${nombre}!`,
+            token,
             _id,
             nombre,
             apellido,
@@ -282,11 +281,23 @@ const login = async (req, res) => {
     }
 };
 
+// PERFIL PROTEGIDO
+const perfil = (req, res) => {
+    try {
+        const { token, confirmEmail, resetPasswordToken, resetPasswordExpires, createdAt, updatedAt, __v, ...datosPerfil } = req.pacienteHeader;
+        res.status(200).json(datosPerfil);
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ msg: "Error en el servidor al obtener el perfil." });
+    }
+};
+
 export {
     registro,
     confirmarMail,
     recuperarPassword,
     verificarTokenPassword,
     restablecerPassword,
-    login
+    login,
+    perfil
 };

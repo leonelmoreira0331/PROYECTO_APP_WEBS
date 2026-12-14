@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Home } from './pages/Home'
 import Login from './pages/Login'
@@ -14,37 +15,53 @@ import Update from './pages/Update'
 import Chat from './pages/Chat'
 import Reset from './pages/Reset'
 import Panel from './pages/Panel'
+import PublicRoute from './routes/PublicRoute'
+import ProtectedRoute from './routes/ProtectedRoute'
+import storeProfile from './context/storeProfile'
+import storeAuth from './context/storeAuth'
 
 function App() {
+  const { profile } = storeProfile()
+  const { token } = storeAuth()
+
+  useEffect(() => {
+    if (token) {
+      profile()
+    }
+  }, [token])
+
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
+    <BrowserRouter>
+      <Routes>
 
-          <Route index element={<Home/>}/>
-          <Route path='login' element={<Login/>}/>
-          <Route path='register' element={<Register/>}/>
-          <Route path='confirm/:token' element={<Confirm/>}/>
+        <Route index element={<Home />} />
 
-          {/* Recuperacion de contraseña - Melany */}
-          <Route path='forgot' element={<Forgot/>}/>
-          <Route path='reset-password/:token' element={<Reset/>}/>
+        {/* Rutas públicas (redirigen a /dashboard si ya hay sesión) */}
+        <Route element={<PublicRoute />}>
+          <Route path='login' element={<Login />} />
+          <Route path='register' element={<Register />} />
+          <Route path='confirm/:token' element={<Confirm />} />
+          <Route path='forgot' element={<Forgot />} />
+          <Route path='reset-password/:token' element={<Reset />} />
+        </Route>
 
-          <Route path='*' element={<NotFound/>}/>
-
-          <Route path='/dashboard' element={<Dashboard/>}>
-            <Route index element={<Panel/>}/>
-            <Route path='profile' element={<Profile/>}/>
-            <Route path='list' element={<List/>}/>
-            <Route path='details/:id' element={<Details/>}/>
-            <Route path='create' element={<Create/>}/>
-            <Route path='update/:id' element={<Update/>}/>
-            <Route path='chat' element={<Chat/>}/>
+        {/* Rutas privadas (requieren token JWT) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path='/dashboard' element={<Dashboard />}>
+            <Route index element={<Panel />} />
+            <Route path='profile' element={<Profile />} />
+            <Route path='list' element={<List />} />
+            <Route path='details/:id' element={<Details />} />
+            <Route path='create' element={<Create />} />
+            <Route path='update/:id' element={<Update />} />
+            <Route path='chat' element={<Chat />} />
           </Route>
+        </Route>
 
-        </Routes>
-      </BrowserRouter>
-    </>
+        <Route path='*' element={<NotFound />} />
+
+      </Routes>
+    </BrowserRouter>
   )
 }
 
