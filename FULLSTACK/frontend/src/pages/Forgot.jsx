@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { API_BASE_URL } from "../config/api.js"
 
 export const Forgot = () => {
 
@@ -18,7 +19,7 @@ export const Forgot = () => {
 
         try {
             const respuesta = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/forgot-password`,
+                `${API_BASE_URL}/forgot-password`,
                 {
                     method: "POST",
                     headers: {

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { ToastContainer } from 'react-toastify'
 import { useFetch } from '../Hooks/UseFetch.js'
 import { useParams } from 'react-router'
+import { API_BASE_URL } from '../config/api.js'
 
 
 export const Confirm = () => {
@@ -15,7 +16,7 @@ export const Confirm = () => {
         if (confirmationRequested.current) return
         confirmationRequested.current = true
 
-        const url = `${import.meta.env.VITE_BACKEND_URL}/confirm/${token}`
+        const url = `${API_BASE_URL}/confirm/${token}`
         fetchDataBackend(url)
     }, [fetchDataBackend, token])
 

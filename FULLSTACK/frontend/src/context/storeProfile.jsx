@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import axios from "axios"
 import storeAuth from "./storeAuth"
+import { API_BASE_URL } from "../config/api.js"
 
 const getAuthHeaders = () => {
     const token = storeAuth.getState().token
@@ -23,7 +24,7 @@ const storeProfile = create((set) => ({
     // Consultar perfil
     profile: async () => {
         try {
-            const url = `${import.meta.env.VITE_BACKEND_URL}/perfil`
+            const url = `${API_BASE_URL}/perfil`
 
             const respuesta = await axios.get(
                 url,
@@ -40,7 +41,7 @@ const storeProfile = create((set) => ({
    // Actualizar datos personales
     updateProfile: async (datos) => {
         try {
-            const url = `${import.meta.env.VITE_BACKEND_URL}/perfil`
+            const url = `${API_BASE_URL}/perfil`
 
             const respuesta = await axios.put(
                 url,
@@ -67,7 +68,7 @@ const storeProfile = create((set) => ({
     // Cambiar contraseña
     changePassword: async (datos) => {
     try {
-        const url = `${import.meta.env.VITE_BACKEND_URL}/perfil/password`
+        const url = `${API_BASE_URL}/perfil/password`
 
         const respuesta = await axios.put(
             url,

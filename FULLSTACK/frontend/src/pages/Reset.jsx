@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { ToastContainer } from 'react-toastify'
 import { MdLockReset } from 'react-icons/md'
 import { useFetch } from '../Hooks/UseFetch.js'
+import { API_BASE_URL } from '../config/api.js'
 
 const Reset = () => {
     const { token } = useParams()
@@ -16,7 +17,7 @@ const Reset = () => {
     // 1. Validar el token de la URL al cargar la vista
     useEffect(() => {
         const verifyToken = async () => {
-            const url = `${import.meta.env.VITE_BACKEND_URL}/reset-password/${token}`
+            const url = `${API_BASE_URL}/reset-password/${token}`
             const response = await fetchDataBackend(url, null, "GET")
             if (response) {
                 setTokenBack(true)
@@ -27,7 +28,7 @@ const Reset = () => {
 
     // 2. Enviar la nueva contraseña
     const changePassword = async (dataForm) => {
-        const url = `${import.meta.env.VITE_BACKEND_URL}/reset-password/${token}`
+        const url = `${API_BASE_URL}/reset-password/${token}`
         const response = await fetchDataBackend(
             url,
             {
