@@ -11,17 +11,8 @@ const app = express();
 dotenv.config();
 
 // Middlewares (cors SIEMPRE antes de las rutas)
-const allowedOrigins = new Set([
-    "http://localhost:5173",
-    "https://senalesia.netlify.app",
-    ...(process.env.FRONTEND_URL || "")
-        .split(",")
-        .map((origin) => origin.trim())
-        .filter(Boolean)
-]);
-
 app.use(cors({
-    origin: [...allowedOrigins],
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));

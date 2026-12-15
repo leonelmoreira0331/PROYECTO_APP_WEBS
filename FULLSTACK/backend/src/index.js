@@ -1,14 +1,8 @@
 import app from "./server.js";
 import connection from "./database.js";
 
-const startServer = async () => {
-    await connection();
-    app.listen(app.get("port"), () => {
-        console.log("SERVER ON en el puerto", app.get("port"));
-    });
-};
+connection();
 
-startServer().catch((error) => {
-    console.error("SERVER STARTUP FAILED:", error);
-    process.exit(1);
+app.listen(app.get("port"), () => {
+    console.log("SERVER ON en el puerto", app.get("port"));
 });

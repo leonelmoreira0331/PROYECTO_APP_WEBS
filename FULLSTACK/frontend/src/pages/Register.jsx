@@ -5,7 +5,6 @@ import { Link } from "react-router"
 import { useForm } from 'react-hook-form'
 import { ToastContainer } from "react-toastify"
 import { useFetch } from "../Hooks/UseFetch.js"
-import { API_BASE_URL } from "../config/api.js"
 
 
 export const Register = () => {
@@ -16,7 +15,7 @@ export const Register = () => {
     const { fetchDataBackend, loading } = useFetch()
 
     const registerUser = async (dataForm) => {
-        const url = `${API_BASE_URL}/register`
+        const url = `${import.meta.env.VITE_BACKEND_URL}/register`
         await fetchDataBackend(url, dataForm, "POST")
     }
 

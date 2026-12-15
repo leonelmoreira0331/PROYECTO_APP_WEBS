@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form"
 import { ToastContainer } from "react-toastify"
 import { useFetch } from "../Hooks/UseFetch.js"
 import storeAuth from "../context/storeAuth.jsx"
-import { API_BASE_URL } from "../config/api.js"
 
 const Login = () => {
     const [showPassword, setShowPassword] = useState(false)
@@ -16,7 +15,7 @@ const Login = () => {
     const { fetchDataBackend, loading } = useFetch()
 
     const loginUser = async (dataForm) => {
-        const url = `${API_BASE_URL}/login`
+        const url = `${import.meta.env.VITE_BACKEND_URL}/login`
         const response = await fetchDataBackend(url, dataForm, "POST")
         if (response) {
             setToken(response.token)
