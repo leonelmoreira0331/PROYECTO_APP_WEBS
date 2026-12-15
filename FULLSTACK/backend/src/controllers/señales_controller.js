@@ -291,7 +291,202 @@ const perfil = (req, res) => {
         res.status(500).json({ msg: "Error en el servidor al obtener el perfil." });
     }
 };
+// ACTUALIZAR PERFIL DEL USUARIO
+const actualizarPerfil = async (req, res) => {
+    try {
+        const { nombre, apellido, celular, fecha_nacimiento } = req.body || {};
 
+        const id = req.pacienteHeader._id;
+
+        // Validar campos obligatorios
+        if (
+            typeof nombre !== "string" ||
+            typeof apellido !== "string" ||
+            typeof celular !== "string" ||
+            !nombre.trim() ||
+            !apellido.trim() ||
+            !fecha_nacimiento
+        ) {
+            return res.status(400).json({
+                msg: "Por favor, completa todos los campos."
+            });
+        }
+
+        // Validar celular
+        if (!/^\d{10}$/.test(celular)) {
+            return res.status(400).json({
+                msg: "El celular debe tener 10 números."
+            });
+        }
+
+        // Validar fecha de nacimiento
+        const fechaNacimiento = new Date(fecha_nacimiento);
+        const hoy = new Date();
+
+        if (
+            typeof fecha_nacimiento !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(fecha_nacimiento) ||
+            isNaN(fechaNacimiento.getTime()) ||
+            fechaNacimiento.toISOString().slice(0, 10) !== fecha_nacimiento ||
+            fechaNacimiento > hoy
+        ) {
+            return res.status(400).json({
+                msg: "Ingresa una fecha de nacimiento válida."
+            });
+        }
+
+        // Calcular automáticamente la edad
+        let edad = hoy.getUTCFullYear() -
+            fechaNacimiento.getUTCFullYear();
+
+        const mes = hoy.getUTCMonth() -
+            fechaNacimiento.getUTCMonth();
+
+        if (
+            mes < 0 ||
+            (mes === 0 &&
+                hoy.getUTCDate() < fechaNacimiento.getUTCDate())
+        ) {
+            edad--;
+        }
+
+        // Actualizar los datos del usuario autenticado
+        const pacienteActualizado = await Pacientes.findOneAndUpdate(
+            {
+                _id: id,
+                status: true,
+                confirmEmail: true
+            },
+            {
+                $set: {
+                    nombre: nombre.trim(),
+                    apellido: apellido.trim(),
+                    celular,
+                    fecha_nacimiento: fechaNacimiento,
+                    edad
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        ).select("nombre apellido celular email cedula fecha_nacimiento edad rol");
+
+        if (!pacienteActualizado) {
+            return res.status(404).json({
+                msg: "Usuario no encontrado."
+            });
+        }
+
+        return res.status(200).json({
+            msg: "¡Perfil actualizado correctamente!",
+            usuario: pacienteActualizado
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            msg: "Ocurrió un problema al actualizar el perfil."
+        });
+    }
+};
+// CAMBIAR CONTRASEÑA DESDE EL PERFIL
+const cambiarPassword = async (req, res) => {
+    try {
+        const {
+            contraseñaActual,
+            nuevaContraseña,
+            confirmarContraseña
+        } = req.body || {};
+
+        // Validar campos
+        if (
+            typeof contraseñaActual !== "string" ||
+            typeof nuevaContraseña !== "string" ||
+            typeof confirmarContraseña !== "string" ||
+            !contraseñaActual.trim() ||
+            !nuevaContraseña.trim() ||
+            !confirmarContraseña.trim()
+        ) {
+            return res.status(400).json({
+                msg: "Completa todos los campos."
+            });
+        }
+
+        // Validar longitud
+        if (nuevaContraseña.length < 9) {
+            return res.status(400).json({
+                msg: "La contraseña debe tener al menos 9 caracteres."
+            });
+        }
+
+        if (Buffer.byteLength(nuevaContraseña, "utf8") > 72) {
+            return res.status(400).json({
+                msg: "La contraseña es demasiado larga."
+            });
+        }
+
+        // Validar coincidencia
+        if (nuevaContraseña !== confirmarContraseña) {
+            return res.status(400).json({
+                msg: "Las contraseñas no coinciden."
+            });
+        }
+
+        // Buscar usuario autenticado
+        const pacienteBDD = await Pacientes.findOne({
+            _id: req.pacienteHeader._id,
+            status: true,
+            confirmEmail: true
+        });
+
+        if (!pacienteBDD) {
+            return res.status(404).json({
+                msg: "Usuario no encontrado."
+            });
+        }
+
+        // Verificar contraseña actual
+        const verificarPassword =
+            await pacienteBDD.matchPassword(contraseñaActual);
+
+        if (!verificarPassword) {
+            return res.status(400).json({
+                msg: "La contraseña actual es incorrecta."
+            });
+        }
+
+        // Evitar utilizar la misma contraseña
+        if (await pacienteBDD.matchPassword(nuevaContraseña)) {
+            return res.status(400).json({
+                msg: "La nueva contraseña debe ser diferente."
+            });
+        }
+
+        // Cifrar nueva contraseña
+        pacienteBDD.contraseña =
+            await pacienteBDD.encryptPassword(nuevaContraseña);
+
+        // Invalidar enlaces de recuperación
+        pacienteBDD.resetPasswordToken = null;
+        pacienteBDD.resetPasswordExpires = null;
+
+        // Guardar en MongoDB
+        await pacienteBDD.save();
+
+        return res.status(200).json({
+            msg: "¡Contraseña actualizada correctamente!"
+        });
+
+    } catch (error) {
+        console.log(error);
+
+        return res.status(500).json({
+            msg: "Ocurrió un problema al cambiar la contraseña."
+        });
+    }
+};
 export {
     registro,
     confirmarMail,
@@ -299,5 +494,7 @@ export {
     verificarTokenPassword,
     restablecerPassword,
     login,
-    perfil
+    perfil,
+    actualizarPerfil,
+    cambiarPassword
 };

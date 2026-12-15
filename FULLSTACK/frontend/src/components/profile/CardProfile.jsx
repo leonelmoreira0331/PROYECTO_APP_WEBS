@@ -1,54 +1,97 @@
+import storeProfile from "../../context/storeProfile"
 
 export const CardProfile = () => {
 
+    const { user } = storeProfile()
 
-    
     return (
 
-        <div className="bg-white border border-slate-200 h-auto p-4 flex flex-col items-center justify-between shadow-xl rounded-lg">
+        <div className="bg-white border border-slate-200 h-auto p-6 flex flex-col items-center shadow-sm rounded-2xl gap-4">
 
-            {/* Contenedor de la imagen de perfil */}
+            <h2 className="font-bold text-2xl text-[#1F4E5F]">
+                Mi perfil
+            </h2>
+
+            {/* Imagen del usuario */}
             <div className="relative">
 
-                {/* Imagen del usuario */}
-                <img src="https://cdn-icons-png.flaticon.com/512/4715/4715329.png" alt="img-client" className="m-auto rounded-full border-2 border-gray-300" width={120} height={120} />
+                <img
+                    src="https://cdn-icons-png.flaticon.com/512/4715/4715329.png"
+                    alt="Imagen de perfil"
+                    className="m-auto rounded-full border-2 border-gray-300"
+                    width={120}
+                    height={120}
+                />
 
-
-                {/* Botón para seleccionar o cambiar la imagen de perfil */}
-                <label className="absolute bottom-0 right-0 bg-blue-400  text-white rounded-full p-2 cursor-pointer hover:bg-emerald-400">📷
-                    <input type="file" accept="image/*" className="hidden" />
-                </label>
             </div>
 
+            {/* Nombre completo */}
+            <h3 className="text-xl font-bold text-[#1F4E5F]">
+                {user?.nombre} {user?.apellido}
+            </h3>
 
+            <span className="bg-[#E8F1F4] text-[#1F4E5F] px-4 py-1 rounded-full text-sm">
+                {user?.rol || "Usuario"}
+            </span>
 
-            {/* Nombre del usuario */}
+            <hr className="w-full border-gray-200" />
+
+            {/* Nombre */}
             <div className="self-start">
-                <b>Nombre:</b><p className="inline-block ml-3"></p>
+                <b>Nombre:</b>
+                <p className="inline-block ml-3">
+                    {user?.nombre}
+                </p>
             </div>
 
-
-            {/* Apellido del usuario */}
+            {/* Apellido */}
             <div className="self-start">
-                <b>Apellido:</b><p className="inline-block ml-3"></p>
-            </div >
-
-
-            {/* Dirección del usuario */}
-            <div className="self-start">
-                <b>Dirección:</b><p className="inline-block ml-3"></p>
+                <b>Apellido:</b>
+                <p className="inline-block ml-3">
+                    {user?.apellido}
+                </p>
             </div>
 
-
-            {/* Teléfono del usuario */}
+            {/* Cédula */}
             <div className="self-start">
-                <b>Teléfono:</b><p className="inline-block ml-3"></p>
+                <b>Cédula:</b>
+                <p className="inline-block ml-3">
+                    {user?.cedula}
+                </p>
             </div>
 
-            {/* Correo del usuario */}
+            {/* Celular */}
             <div className="self-start">
-                <b>Correo:</b><p className="inline-block ml-3"></p>
+                <b>Celular:</b>
+                <p className="inline-block ml-3">
+                    {user?.celular}
+                </p>
             </div>
+
+            {/* Correo */}
+            <div className="self-start">
+                <b>Correo:</b>
+                <p className="inline-block ml-3">
+                    {user?.email}
+                </p>
+            </div>
+
+            {/* Fecha de nacimiento */}
+            <div className="self-start">
+                <b>Fecha de nacimiento:</b>
+                <p className="inline-block ml-3">
+                    {user?.fecha_nacimiento?.slice(0, 10)}
+                </p>
+            </div>
+
+            {/* Edad */}
+            <div className="self-start">
+                <b>Edad:</b>
+                <p className="inline-block ml-3">
+                    {user?.edad ?? ""} años
+                </p>
+            </div>
+
         </div>
     )
 }

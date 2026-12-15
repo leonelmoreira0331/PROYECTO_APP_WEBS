@@ -6,7 +6,9 @@ import {
     verificarTokenPassword,
     restablecerPassword,
     login,
-    perfil
+    perfil,
+    actualizarPerfil,
+    cambiarPassword
 } from "../controllers/señales_controller.js";
 import { verificarTokenJWT } from "../middlewares/JWT.js";
 
@@ -22,5 +24,6 @@ router.post("/login", login);
 
 // Rutas privadas
 router.get("/perfil", verificarTokenJWT, perfil);
-
+router.put("/perfil", verificarTokenJWT, actualizarPerfil);
+router.put("/perfil/password", verificarTokenJWT, cambiarPassword);
 export default router;
