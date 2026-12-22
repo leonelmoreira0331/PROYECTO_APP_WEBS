@@ -1,220 +1,104 @@
-import { useState } from "react"
+/* eslint-disable react/prop-types */
+import { useState, useEffect } from "react"
+import { useForm } from "react-hook-form"
+import { ToastContainer } from "react-toastify"
+import { useFetch } from "../../Hooks/UseFetch.js"
+import storeAuth from "../../context/storeAuth"
 
+const input = "block w-full rounded-lg border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:border-[#1F4E5F]"
+
+const Campo = ({ label, error, children }) => (
+    <label className="block mb-4 font-semibold text-gray-700">
+        {label}
+        {children}
+        {error && <span className="text-sm font-normal text-red-700">{error.message}</span>}
+    </label>
+)
 
 export const Form = () => {
+    const [vista, setVista] = useState(null)
+    const { register, handleSubmit, reset, watch, formState: { errors } } = useForm()
+    const { fetchDataBackend, loading } = useFetch()
+    const { token } = storeAuth()
+    const archivo = watch("avatar")?.[0]
 
-    const [stateAvatar, setStateAvatar] = useState({
-        generatedImage: "https://cdn-icons-png.flaticon.com/512/2138/2138440.png",
-        prompt: "",
-        loading: false
-    })
+    useEffect(() => {
+        if (!archivo) return setVista(null)
+        const url = URL.createObjectURL(archivo)
+        setVista(url)
+        return () => URL.revokeObjectURL(url)
+    }, [archivo])
 
-    const [selectedOption , setSelectedOption ] = useState("ia")
+    const registrarUsuario = async ({ avatar, ...datos }) => {
+        const formData = new FormData()
+        Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor))
+        if (avatar?.[0]) formData.append("avatar", avatar[0])
 
+        const respuesta = await fetchDataBackend(
+            `${import.meta.env.VITE_BACKEND_URL}/usuarios`,
+            formData,
+            "POST",
+            { "Content-Type": "multipart/form-data", Authorization: `Bearer ${token}` }
+        )
+        if (respuesta) reset()
+    }
 
+    const obligatorio = { required: "Este campo es obligatorio" }
+    const diezDigitos = { ...obligatorio, pattern: { value: /^\d{10}$/, message: "Debe tener 10 dígitos" } }
 
     return (
+        <form onSubmit={handleSubmit(registrarUsuario)} className="max-w-3xl">
+            <ToastContainer />
 
-        <form>
-            
-
-            {/* Información del propietario */}
-            <fieldset className="border-2 border-gray-500 p-6 rounded-lg shadow-lg">
-
-                <legend className="text-xl font-bold text-gray-700 bg-gray-200 px-4 py-1 rounded-md">
-                    Información del propietario
-                </legend>
-
-                {/* Cédula */}
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Cédula</label>
-                    <div className="flex items-center gap-10 mb-5">
-                        <input
-                            type="number"
-                            inputMode="numeric"
-                            placeholder="Ingresa la cédula"
-                            className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500"
-                        />
-                        <button className="py-1 px-8 bg-gray-600 text-slate-300 border rounded-xl hover:scale-110 
-                        duration-300 hover:bg-gray-900 hover:text-white sm:w-80">
-                            Consultar
-                        </button>
-                    </div>
-                </div>
-
-
-
-                {/* Campo nombres completos */}
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Nombres completos</label>
-                    <input
-                        type="text"
-                        placeholder="Ingresa nombre y apellido"
-                        className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5"
-                    />
-                </div>
-
-
-                {/* Campo correo electrónico */}
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Correo electrónico</label>
-                    <input
-                        type="email"
-                        placeholder="Ingresa el correo electrónico"
-                        className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5"
-                    />
-                </div>
-
-
-                {/* Campo celular */}
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Celular</label>
-                    <input
-                        type="text"
-                        inputMode="tel"
-                        placeholder="Ingresa el celular"
-                        className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5"
-                    />
-                </div>
-
+            <fieldset className="grid md:grid-cols-2 gap-x-4">
+                <legend className="text-xl font-bold text-[#1F4E5F] mb-3">Datos del estudiante</legend>
+                <Campo label="Nombre" error={errors.nombre}>
+                    <input className={input} {...register("nombre", obligatorio)} />
+                </Campo>
+                <Campo label="Apellido" error={errors.apellido}>
+                    <input className={input} {...register("apellido", obligatorio)} />
+                </Campo>
+                <Campo label="Cédula" error={errors.cedula}>
+                    <input className={input} inputMode="numeric" {...register("cedula", diezDigitos)} />
+                </Campo>
+                <Campo label="Celular" error={errors.celular}>
+                    <input className={input} inputMode="tel" {...register("celular", diezDigitos)} />
+                </Campo>
+                <Campo label="Correo electrónico" error={errors.email}>
+                    <input className={input} type="email" {...register("email", obligatorio)} />
+                </Campo>
+                <Campo label="Fecha de nacimiento" error={errors.fecha_nacimiento}>
+                    <input className={input} type="date" {...register("fecha_nacimiento", obligatorio)} />
+                </Campo>
             </fieldset>
 
-
-
-            {/* Información del paciente */}
-
-            <fieldset className="border-2 border-gray-500 p-6 rounded-lg shadow-lg mt-10">
-
-                <legend className="text-xl font-bold text-gray-700 bg-gray-200 px-4 py-1 rounded-md">
-                    Información de la mascota
-                </legend>
-
-
-                {/* Campo nombre de la mascota */}
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Nombre</label>
-                    <input
-                        type="text"
-                        placeholder="Ingresar nombre"
-                        className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5"
-                    />
-                </div>
-
-
-                {/* Campo imagen de la mascota*/}
-                <label className="mb-2 block text-sm font-semibold">Imagen de la mascota</label>
-                
-                <div className="flex gap-4 mb-2">
-                    {/* Opción: Imagen con IA */}
-                    <label className="flex items-center gap-2">
-                        <input
-                            type="radio"
-                            value="ia"
-                        />
-                        Generar con IA
-                    </label>
-
-                    {/* Opción: Subir Imagen */}
-                    <label className="flex items-center gap-2">
-                        <input
-                            type="radio"
-                            value="upload"
-                        />
-                        Subir Imagen
-                    </label>
-                </div>
-
-
-                {/* Campo imagen con IA */}
-                {selectedOption === "ia" && (
-                    <div className="mt-5">
-                        <label className="mb-2 block text-sm font-semibold">Imagen con IA</label>
-                        <div className="flex items-center gap-10 mb-5">
-                            <input
-                                type="text"
-                                placeholder="Ingresa el prompt"
-                                className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500"
-                                value={stateAvatar.prompt}
-                                onChange={(e) => setStateAvatar(prev => ({ ...prev, prompt: e.target.value }))}
-                            />
-                            <button
-                                type="button"
-                                className="py-1 px-8 bg-gray-600 text-slate-300 border rounded-xl hover:scale-110 duration-300 hover:bg-gray-900 hover:text-white sm:w-80"
-                                disabled={stateAvatar.loading}
-                            >
-                                {stateAvatar.loading ? "Generando..." : "Generar con IA"}
-                            </button>
-                        </div>
-                        {stateAvatar.generatedImage && (
-                            <img src={stateAvatar.generatedImage} alt="Avatar IA" width={100} height={100} />
-                        )}
-                    </div>
-                )}
-
-
-                {/* Campo subir imagen */}
-                {selectedOption === "upload" && (
-                    <div className="mt-5">
-                        <label className="mb-2 block text-sm font-semibold">Subir Imagen</label>
-                        <input
-                            type="file"
-                            accept="image/*"
-                            className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5"
-                        />
-                    </div>
-                )}
-
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Campo tipo de mascota */}
-                    <div>
-                        <label htmlFor="tipo" className="mb-2 block text-sm font-semibold">Tipo</label>
-                        <select
-                            id="tipo"
-                            className="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700"
-                            defaultValue=""
-                        >
-                            <option value="">--- Seleccionar ---</option>
-                            <option value="gato">Gato</option>
-                            <option value="perro">Perro</option>
-                            <option value="otro">Otro</option>
-                        </select>
-                    </div>
-
-
-                    {/* Campo fecha de nacimiento */}
-                    <div>
-                        <label htmlFor="fechaNacimiento" className="mb-2 block text-sm font-semibold">Fecha de nacimiento</label>
-                        <input
-                            id="fechaNacimiento"
-                            type="date"
-                            className="block w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700"
-                        />
-                    </div>
-                </div>
-				
-
-                {/* Campo observación*/}
-                <div>
-                    <label className="mb-2 block text-sm font-semibold">Observación</label>
-                    <textarea
-                        placeholder="Ingresa el síntoma u observación de forma general"
-                        className="block w-full rounded-md border border-gray-300 py-1 px-2 text-gray-500 mb-5"
-                    />
-                </div>
-
+            <fieldset className="grid md:grid-cols-2 gap-x-4 mt-3">
+                <legend className="text-xl font-bold text-[#1F4E5F] mb-3">Aprendizaje de señas</legend>
+                <Campo label="Nivel de lengua de señas">
+                    <select className={input} {...register("nivel_señas")}>
+                        <option value="básico">Básico</option>
+                        <option value="intermedio">Intermedio</option>
+                        <option value="avanzado">Avanzado</option>
+                    </select>
+                </Campo>
+                <Campo label="Mano dominante para señar">
+                    <select className={input} {...register("mano_dominante")}>
+                        <option value="derecha">Derecha</option>
+                        <option value="izquierda">Izquierda</option>
+                    </select>
+                </Campo>
+                <Campo label="Foto del estudiante (máx. 5 MB)">
+                    <input className={input} type="file" accept="image/*" {...register("avatar")} />
+                </Campo>
+                {vista && <img src={vista} alt="Vista previa de la foto" className="w-24 h-24 object-cover rounded-full" />}
+                <Campo label="Observación">
+                    <textarea className={input} placeholder="Objetivos o necesidades de aprendizaje" {...register("observacion")} />
+                </Campo>
             </fieldset>
 
-
-            {/* Botón de registro */}
-            <input
-                type="submit"
-                className="bg-gray-800 w-full p-2 mt-5 text-slate-300 uppercase font-bold rounded-lg 
-                hover:bg-gray-600 cursor-pointer transition-all"
-                value="Registrar"
-            />
-
+            <button disabled={loading} className="w-full bg-[#1F4E5F] text-white font-bold py-3 rounded-lg hover:bg-[#183D4A] disabled:opacity-50">
+                {loading ? "Registrando..." : "Registrar usuario"}
+            </button>
         </form>
-
     )
 }

@@ -2,6 +2,8 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import { v2 as cloudinary } from "cloudinary";
+import routerUsuario from "./routers/usuario_routes.js";
 import routerSeñales from "./routers/señales_routes.js";
 
 // Inicializaciones
@@ -9,6 +11,11 @@ const app = express();
 
 // Configuraciones
 dotenv.config();
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 
 // Middlewares (cors SIEMPRE antes de las rutas)
 app.use(cors({
@@ -28,6 +35,7 @@ app.get("/", (req, res) => {
 
 // Funciona con /senas/register 
 app.use(["/senas"], routerSeñales);
+app.use("/senas", routerUsuario);
 
 // Exportar instancia de express por medio de app
 export default app;

@@ -95,6 +95,20 @@ const sendRecoveryMail = (userMail, token) => {
     );
 };
 
+const sendMailToStudent = (userMail, password) => {
+    const loginUrl = new URL("/login", process.env.URL_FRONTEND);
+    return sendMail(
+        userMail,
+        "Tu cuenta de SEÑAS 🤟",
+        `<h1>¡Bienvenido a SEÑAS! 🤟</h1>
+        <p>Tu cuenta para aprender lengua de señas ya está lista.</p>
+        <p><b>Correo:</b> ${userMail}<br><b>Contraseña temporal:</b> ${password}</p>
+        <p><a href="${loginUrl}">Iniciar sesión</a></p>
+        <p>Cambia tu contraseña desde tu perfil al ingresar.</p>`
+    );
+};
+
 export {
-    sendMailToRegister,sendRecoveryMail
+    sendMailToRegister,sendRecoveryMail,
+    sendMailToStudent
 }

@@ -1,12 +1,16 @@
 import { Form } from '../components/create/Form'
+import storeProfile from '../context/storeProfile'
 
 const Create = () => {
+    const { user } = storeProfile()
+
     return (
         <div>
-            <h1 className='font-black text-4xl text-gray-500'>Agregar</h1>
+            <h1 className='font-black text-4xl text-gray-500'>Registrar usuario</h1>
             <hr className='my-4 border-t-2 border-gray-300' />
-            <p className='mb-8'>Este módulo te permite gestionar registros</p>
-            <Form />
+            {user?.rol === 'admin'
+                ? <><p className='mb-8'>Crea la cuenta de un estudiante de lengua de señas.</p><Form /></>
+                : <p>Este módulo es solo para administradores.</p>}
         </div>
     )
 }

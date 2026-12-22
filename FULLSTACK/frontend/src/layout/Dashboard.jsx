@@ -73,14 +73,16 @@ const Dashboard = () => {
                         </Link>
                     </li>
 
+                    {user?.rol === 'admin' && (
                     <li className="text-center">
                         <Link
                             to='/dashboard/create'
                             className={`${urlActual === '/dashboard/create' ? 'text-white bg-indigo-600' : 'text-slate-400 hover:text-white'} text-base block py-2 px-3 rounded-md`}
                         >
-                            Práctica
+                            Registrar usuario
                         </Link>
                     </li>
+                    )}
 
                     <li className="text-center">
                         <Link
